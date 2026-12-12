@@ -1,0 +1,16 @@
+{
+  "format": "argos-portable-models",
+  "version": 1,
+  "ollama_directory": "ollama",
+  "whisper_directory": "whisper",
+  "models": {
+    "normal": "qwen3:4b",
+    "academy": "gemma3:4b",
+    "development": "qwen2.5-coder:7b",
+    "research": "deepseek-r1:7b",
+    "project": "mistral:7b",
+    "planning": "phi4-mini:3.8b",
+    "automation": "granite3.3:2b",
+    "vision": "qwen2.5vl:3b"
+  }
+}

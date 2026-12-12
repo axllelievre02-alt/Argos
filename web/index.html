@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151d">
+  <title>ARGOS — Assistant personnel</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body class="interface-two-active">
+  <section class="interface-two active" id="interface-two" aria-label="Interface ARGOS circulaire">
+    <div class="interface-two-stars" aria-hidden="true"></div>
+    <button type="button" class="interface-two-switch" id="interface-two-to-one" title="Ouvrir l'interface détaillée">
+      Interface 1
+    </button>
+    <div class="jarvis-orb-wrap">
+      <div class="jarvis-orb" id="jarvis-orb" aria-label="Boule ARGOS">
+        <div class="jarvis-core"></div>
+        <div class="jarvis-ring ring-one"></div>
+        <div class="jarvis-ring ring-two"></div>
+        <div class="jarvis-ring ring-three"></div>
+      </div>
+    </div>
+    <div class="interface-two-center">
+      <p class="interface-two-status" id="interface-two-status" role="status">Je suis prêt.</p>
+      <form class="interface-two-form" id="interface-two-form">
+        <label class="interface-two-input-label" for="interface-two-input">Commande à ARGOS</label>
+        <input id="interface-two-input" type="text" maxlength="12000"
+          autocomplete="off" placeholder="Parle ou écris ici..." required>
+        <button type="submit" class="interface-two-send" aria-label="Envoyer">Envoyer</button>
+        <button type="button" class="interface-two-mic" id="interface-two-mic"
+          aria-label="Commencer ou arrêter l'enregistrement" aria-pressed="false">Micro</button>
+      </form>
+      <button type="button" class="interface-two-voice" id="interface-two-voice"
+        aria-pressed="true">Voix ARGOS active</button>
+      <p class="interface-two-answer" id="interface-two-answer"></p>
+    </div>
+  </section>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="ARGOS accueil">
+        <span class="brand-mark">A</span>
+        <span><strong>ARGOS</strong><small>Assistant personnel</small></span>
+      </a>
+      <nav class="tabs" aria-label="Navigation principale">
+        <button class="tab active" data-panel="chat">Conversation</button>
+        <button class="tab" data-panel="memory">Mémoire</button>
+        <button class="tab" data-panel="knowledge">Connaissances</button>
+        <button class="tab" data-panel="persona">Personnalité</button>
+        <button class="tab" data-panel="files">Fichiers</button>
+        <button class="tab" data-panel="missions">Missions</button>
+        <button class="tab" data-panel="procedures">Procédures</button>
+        <button class="tab" data-panel="software">Logiciels</button>
+        <button class="tab" data-panel="experiments">Comparaison IA</button>
+      </nav>
+      <div class="conversation-nav" id="conversation-nav">
+        <button class="new-conversation" id="new-conversation" type="button">+ Nouvelle conversation</button>
+        <div class="conversation-list" id="conversation-list"></div>
+      </div>
+      <div class="sidebar-note">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="connection-label">Connexion au modèle...</span>
+      </div>
+      <p class="privacy-note" id="portable-models-label">Modèles portables...</p>
+      <p class="privacy-note">Données stockées ici · messages envoyés à Ollama · recherche Web uniquement sur demande.</p>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">ESPACE PERSONNEL</p>
+          <h1 id="page-title">Conversation</h1>
+        </div>
+        <div class="controls">
+          <button type="button" class="interface-one-switch" id="interface-one-to-two"
+            title="Ouvrir l'interface circulaire">Interface 2</button>
+          <label>Mode
+            <select id="mode-select" aria-label="Mode ARGOS"></select>
+          </label>
+          <label>Modèle
+            <select id="model-select" aria-label="Modèle IA"></select>
+          </label>
+        </div>
+        <small class="feedback-summary" id="feedback-summary" aria-live="polite"></small>
+      </header>
+      <div class="notice hidden app-notice" id="app-notice" role="status"></div>
+
+      <section class="panel active" id="panel-chat">
+        <div class="chat-layout">
+          <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+          <div class="composer-wrap">
+            <form class="composer" id="chat-form">
+              <div class="composer-row">
+                <textarea id="chat-input" rows="1" maxlength="12000"
+                  placeholder="Écris à ARGOS..." aria-label="Message"></textarea>
+                <button class="send-button" id="send-button" type="submit" aria-label="Envoyer">↑</button>
+              </div>
+              <label class="web-search-toggle">
+                <input id="web-search-toggle" type="checkbox" checked>
+                <span>
+                  <strong>Recherche intelligente</strong>
+                  <small>ARGOS cherche d’abord dans sa base locale. Pour une question non couverte, il consulte automatiquement le Web, lit jusqu’à 3 pages HTTPS publiques et cite ses sources.</small>
+                </span>
+              </label>
+              <label class="web-search-toggle">
+                <input id="workspace-search-toggle" type="checkbox">
+                <span>
+                  <strong>Contexte des fichiers du projet</strong>
+                  <small>Pour ce message, ARGOS cherche des extraits dans les fichiers texte et PDF autorisés. Les extraits seront transmis au modèle configuré, éventuellement distant. Lecture seule; cette option ne lance pas la recherche Web automatique.</small>
+                </span>
+              </label>
+              <label class="image-toggle">
+                <span>
+                  <strong>Image locale</strong>
+                  <small>Optionnel : choisis une image PNG, JPEG ou WebP du dossier autorisé.</small>
+                </span>
+                <select id="chat-image-select" aria-label="Image locale">
+                  <option value="">Aucune image</option>
+                </select>
+              </label>
+              <div class="screen-capture-controls">
+                <button type="button" class="action-button" id="screen-capture-button">Capturer l’écran</button>
+                <button type="button" class="action-button" id="clear-screen-capture-button" hidden>Retirer la capture</button>
+                <small id="screen-capture-status" role="status">Une capture unique sera prise après ton choix dans la fenêtre du navigateur; le flux est arrêté aussitôt.</small>
+                <img id="screen-capture-preview" class="screen-capture-preview hidden" alt="Aperçu de la capture d’écran">
+              </div>
+              <div class="voice-controls">
+                <button type="button" class="action-button" id="voice-input-button">Enregistrer</button>
+                <label class="audio-file-picker">
+                  <span>Ou choisir un enregistrement audio</span>
+                  <input id="audio-file-input" type="file" accept="audio/*">
+                </label>
+                <button type="button" class="action-button" id="transcribe-audio-button" disabled>Transcrire</button>
+                <label class="voice-output-toggle">
+                  <input id="voice-output-toggle" type="checkbox">
+                  <span>Lire les réponses à voix haute</span>
+                </label>
+                <small id="voice-status" role="status">La transcription est locale. L’audio n’est jamais envoyé à Ollama ni conservé par ARGOS.</small>
+                <label class="audio-transcript" id="audio-transcript-panel" hidden>
+                  <span>Transcription locale (modifiable)</span>
+                  <textarea id="audio-transcript" rows="4" maxlength="10000"></textarea>
+                </label>
+                <div class="audio-transcript-actions" id="audio-transcript-actions" hidden>
+                  <button type="button" class="action-button" id="insert-audio-transcript">Ajouter au message</button>
+                  <button type="button" class="action-button" id="prepare-audio-analysis">Préparer une analyse</button>
+                </div>
+                <small id="voice-output-status"></small>
+              </div>
+            </form>
+            <p class="hint">Entrée pour envoyer · Maj + Entrée pour aller à la ligne · la recherche Web reste désactivée sauf si cochée</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-memory">
+        <div class="section-intro">
+          <p class="eyebrow">PERSONNALISATION</p>
+          <h2>La mémoire d’ARGOS</h2>
+          <p>Les éléments enregistrés ici enrichissent les prochaines conversations. Tu peux les modifier ou les supprimer.</p>
+        </div>
+        <form class="entry-form" id="memory-form">
+          <label>Clé <input name="key" maxlength="60" placeholder="ex. preferred_name" required></label>
+          <label>Valeur <input name="value" maxlength="1000" placeholder="ex. Ikaris" required></label>
+          <button type="submit" class="primary-button">Enregistrer</button>
+        </form>
+        <div class="card-list" id="memory-list"></div>
+      </section>
+
+      <section class="panel" id="panel-knowledge">
+        <div class="section-intro">
+          <p class="eyebrow">BASE LOCALE</p>
+          <h2>Connaissances</h2>
+          <p>Ajoute des notes ou des informations de projet qu’ARGOS pourra retrouver dans une conversation.</p>
+        </div>
+        <form class="knowledge-form" id="knowledge-form">
+          <label>Titre <input name="title" maxlength="160" required placeholder="Titre de la note"></label>
+          <label>Contenu <textarea name="content" rows="4" maxlength="8000" required placeholder="Information à conserver"></textarea></label>
+          <label>Tags <input name="tags" maxlength="300" placeholder="projet, décision, idée"></label>
+          <button type="submit" class="primary-button">Ajouter à la base</button>
+        </form>
+        <label class="search-label">Rechercher
+          <input id="knowledge-search" type="search" placeholder="Filtrer les connaissances">
+        </label>
+        <div class="card-list" id="knowledge-list"></div>
+      </section>
+
+      <section class="panel" id="panel-persona">
+        <div class="section-intro">
+          <p class="eyebrow">PERSONNALISATION</p>
+          <h2>La personnalité d’ARGOS</h2>
+          <p>Choisis le ton et le niveau de détail. Ces préférences restent locales et s’appliquent à toutes les conversations.</p>
+        </div>
+        <form class="entry-form" id="persona-form">
+          <label>Ton
+            <select id="persona-tone" name="tone" aria-label="Ton d’ARGOS"></select>
+          </label>
+          <label>Niveau de détail
+            <select id="persona-detail" name="detail" aria-label="Niveau de détail d’ARGOS"></select>
+          </label>
+          <button type="submit" class="primary-button">Enregistrer</button>
+        </form>
+      </section>
+
+      <section class="panel" id="panel-files">
+        <div class="section-intro">
+          <p class="eyebrow">V2 · LECTURE SEULE</p>
+          <h2>Fichiers du projet</h2>
+          <p>ARGOS peut lister, lire et rechercher dans les fichiers texte et extraire le texte des PDF du dossier autorisé. Pour les PDF scannés, tu peux lancer l’OCR localement et explicitement. Les suppressions approuvées depuis une mission restent restaurables dans la corbeille ci-dessous.</p>
+          <p class="meta" id="workspace-root"></p>
+        </div>
+        <form class="workspace-form" id="workspace-form">
+          <label>Dossier relatif
+            <input id="workspace-path" value="." maxlength="1000" aria-label="Dossier relatif">
+          </label>
+          <div class="workspace-search">
+            <label>Rechercher dans les fichiers
+              <input id="workspace-query" maxlength="200" placeholder="Texte à rechercher">
+            </label>
+            <button type="button" class="primary-button" id="workspace-search-button">Rechercher</button>
+          </div>
+          <button type="submit" class="primary-button">Lister les fichiers</button>
+        </form>
+        <div class="workspace-layout">
+          <div class="card-list" id="workspace-results"></div>
+          <pre class="file-preview hidden" id="file-preview" aria-label="Aperçu du fichier"></pre>
+        </div>
+        <section class="workspace-trash">
+          <div class="section-intro">
+            <h2>Corbeille ARGOS</h2>
+            <p>Les fichiers supprimés par une action approuvée y sont sauvegardés. Tu peux les restaurer si leur emplacement d’origine est libre.</p>
+          </div>
+          <div class="card-list" id="workspace-trash-list"></div>
+        </section>
+      </section>
+
+      <section class="panel" id="panel-missions">
+        <div class="section-intro">
+          <p class="eyebrow">V2 · ACTIONS AVEC APPROBATION</p>
+          <h2>Missions</h2>
+          <p>Décris un objectif : le modèle local le transforme en étapes. Pour chaque étape, ARGOS peut proposer une modification de fichier dans le dossier autorisé ou lancer les tests du projet. Rien ne s’exécute avant que tu aies examiné l’aperçu et confirmé.</p>
+          <p>Une fois toutes les étapes terminées, tu peux enregistrer un retour d’expérience local. Il n’est pas envoyé au modèle lors d’une conversation normale.</p>
+          <p>L’auto-évaluation facultative envoie l’objectif, les résultats et les retours d’expérience au modèle Ollama sélectionné. Si Ollama est distant, ce serveur reçoit ces données. Le rapport reste une appréciation du modèle, pas une vérification indépendante; il ne change pas le statut et ne lance aucune action.</p>
+        </div>
+        <form class="mission-form" id="mission-form">
+          <label for="mission-goal">Objectif de la mission</label>
+          <textarea id="mission-goal" name="goal" rows="3" maxlength="1000" required
+            placeholder="Ex. Planifier la création d’un petit jeu de plateforme"></textarea>
+          <button type="button" class="action-button" id="experience-search-button">Rechercher des expériences précédentes</button>
+          <p class="meta">La recherche reste locale. Tu peux sélectionner jusqu’à cinq expériences; seules les notes cochées seront envoyées au modèle pour préparer le plan.</p>
+          <div class="experience-candidates" id="experience-candidates" hidden></div>
+          <button type="button" class="action-button" id="procedure-load-button">Choisir une procédure enregistrée</button>
+          <p class="meta">La procédure est un modèle ordonné d’étapes, pas une instruction d’exécution automatique.</p>
+          <div class="procedure-candidates" id="procedure-candidates" hidden></div>
+          <button type="submit" class="primary-button" id="mission-create-button">Créer un plan</button>
+        </form>
+        <div class="mission-list" id="mission-list"></div>
+      </section>
+
+      <section class="panel" id="panel-procedures">
+        <div class="section-intro">
+          <p class="eyebrow">V3 · APPRENTISSAGE EXPLICITE</p>
+          <h2>Procédures réutilisables</h2>
+          <p>Les procédures viennent uniquement d’une mission terminée que tu as approuvée. Elles restent locales, consultables et supprimables. Tu peux les inclure explicitement dans la planification d’une nouvelle mission.</p>
+        </div>
+        <label class="search-label">Rechercher
+          <input id="procedure-search" type="search" placeholder="Filtrer les procédures">
+        </label>
+        <div class="card-list" id="procedure-list"></div>
+      </section>
+
+      <section class="panel" id="panel-software">
+        <div class="section-intro">
+          <p class="eyebrow">V3 · PILOTAGE SUPERVISÉ</p>
+          <h2>Actions d’interface supervisées</h2>
+          <p>Choisis une fenêtre ouverte dans VS Code, Blender, Unreal Engine ou Godot. ARGOS en capture une image ponctuelle, puis propose une seule action. Aucun clic, texte ou appui de touche n’est envoyé avant ta confirmation explicite.</p>
+          <p>Les captures sont traitées uniquement par Ollama local et ne sont pas conservées. ARGOS ne dispose pas d’action directe pour lancer un terminal, une commande, un script, une installation ou une suppression. Comme l’effet d’un clic ou d’une touche dépend de la fenêtre active, n’approuve jamais une action destinée à un terminal ou une console. Vérifie le texte exact et l’image avant chaque confirmation.</p>
+          <p>Les actions approuvées peuvent être assemblées dans une séquence nommée et conservée localement. Lors du rejeu, chaque étape nécessite encore une confirmation. Cette fonction ne vérifie pas automatiquement le résultat final.</p>
+        </div>
+        <form class="software-workflow-form" id="software-workflow-form">
+          <fieldset class="software-recording">
+            <legend>Enregistrer les actions approuvées</legend>
+            <label for="software-workflow-title">Nom du workflow
+              <input id="software-workflow-title" type="text" maxlength="120"
+                placeholder="Ex. Préparer une scène Godot">
+            </label>
+            <label for="software-workflow-description">Description facultative
+              <textarea id="software-workflow-description" rows="2" maxlength="1000"
+                placeholder="Décris le résultat attendu"></textarea>
+            </label>
+            <ol id="software-recorded-steps" class="software-recorded-steps">
+              <li class="meta">Aucune étape enregistrée dans cette session.</li>
+            </ol>
+            <button type="button" class="primary-button" id="software-save-workflow" disabled>Enregistrer le workflow</button>
+            <button type="button" class="action-button" id="software-clear-recording">Effacer la séquence</button>
+          </fieldset>
+          <label for="software-app">Application
+            <select id="software-app" required>
+              <option value="vscode">VS Code</option>
+              <option value="blender">Blender</option>
+              <option value="unreal_engine">Unreal Engine</option>
+              <option value="godot">Godot</option>
+            </select>
+          </label>
+          <div class="software-window-picker">
+            <label for="software-window">Fenêtre ouverte</label>
+            <select id="software-window" required disabled>
+              <option value="">Choisis d’abord une application</option>
+            </select>
+            <button type="button" class="action-button" id="software-window-refresh">Rechercher les fenêtres</button>
+          </div>
+          <label for="software-goal">Objectif général
+            <input id="software-goal" type="text" maxlength="1000" required
+              placeholder="Ex. Préparer une scène simple">
+          </label>
+          <label for="software-instruction">Prochaine étape à effectuer
+            <textarea id="software-instruction" rows="3" maxlength="1000" required
+              placeholder="Ex. Sélectionner l’outil de création d’un nœud"></textarea>
+          </label>
+          <button type="submit" class="primary-button" id="software-propose-button">Capturer et proposer une action</button>
+          <p class="meta" id="software-workflow-status" role="status">Aucune action en attente.</p>
+          <div class="software-action-preview hidden" id="software-action-preview">
+            <h3 id="software-window-title"></h3>
+            <img id="software-preview-image" alt="Capture ponctuelle de la fenêtre sélectionnée">
+            <p id="software-action-description"></p>
+            <p class="meta" id="software-action-warning"></p>
+            <div class="software-action-buttons">
+              <button type="button" class="primary-button" id="software-action-approve">Confirmer et exécuter cette action</button>
+              <button type="button" class="action-button" id="software-action-reject">Refuser</button>
+            </div>
+            <div class="software-verification hidden" id="software-verification">
+              <p id="software-verification-status"></p>
+              <label for="software-verification-note">Note humaine (optionnelle)
+                <textarea id="software-verification-note" rows="2" maxlength="2000"
+                  placeholder="Résultat observé ou raison du blocage"></textarea>
+              </label>
+              <div class="software-action-buttons">
+                <button type="button" class="primary-button" id="software-verification-complete">Résultat vérifié</button>
+                <button type="button" class="action-button" id="software-verification-blocked">Signaler un blocage</button>
+              </div>
+            </div>
+          </div>
+        </form>
+        <div class="software-workflows">
+          <h3>Workflows enregistrés</h3>
+          <div id="software-workflow-list" class="software-workflow-list"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-experiments">
+        <div class="section-intro">
+          <p class="eyebrow">V3 · AMÉLIORATION SOUS CONTRÔLE</p>
+          <h2>Comparer deux modèles</h2>
+          <p>ARGOS envoie le même prompt et les mêmes instructions de mode aux deux modèles, avec une température nulle, une graine fixe et une limite de génération identique. Aucune mémoire, conversation ou connaissance personnelle n'est ajoutée. Les réponses et le prompt sont conservés localement; les deux modèles les reçoivent.</p>
+          <p>Tu peux comparer jusqu'à cinq cas dans une même suite. Une demande par ligne; note chaque cas comme préférence pour la référence, le candidat ou une égalité. L'interface affiche le total des avis. Pour choisir un modèle gagnant, note tous les cas puis confirme; l'adoption du candidat reste explicite. Un résultat non concluant peut être choisi à tout moment.</p>
+        </div>
+        <form class="experiment-form" id="model-experiment-form">
+          <label>Mode à évaluer
+            <select id="experiment-mode" required></select>
+          </label>
+          <label>Modèle candidat déjà installé
+            <select id="experiment-candidate" required></select>
+          </label>
+          <label>Cas de test (un prompt par ligne, 5 maximum)
+            <textarea id="experiment-prompts" rows="6" maxlength="20000" required placeholder="Explique ce concept en trois phrases.&#10;Résous ce petit problème.&#10;Résume ce texte sans en changer le sens."></textarea>
+          </label>
+          <button type="submit" class="primary-button" id="experiment-run-button">Lancer la suite</button>
+        </form>
+        <div class="card-list" id="model-experiment-list"></div>
+      </section>
+
+    </main>
+  </div>
+</body>
+</html>

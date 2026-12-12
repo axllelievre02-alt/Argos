@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+data/
+.venv/
+models/ollama/*
+models/whisper/*
+!models/ollama/.gitkeep
+!models/whisper/.gitkeep
+
+# Fichiers de compilation
+/Argos.exe
+/Argos-interface2.exe
+/build/
+/dist/
+
+# Caches et fichiers temporaires
+.cache/
+__pycache__/
+*.pyc

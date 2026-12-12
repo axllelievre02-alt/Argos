@@ -1,0 +1,7 @@
+Pillow==12.3.0
+faster-whisper==1.2.1
+av==17.1.0
+huggingface-hub==2.5.0
+ddgs==9.16.1
+pypdf==3.17.4
+pypdfium2==5.15.2
